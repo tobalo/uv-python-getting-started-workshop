@@ -90,18 +90,14 @@ The fixture produces approximately:
 - Roma tomatoes: `+47.09%` over five years, `+0.0211%` daily
 - Campbell's tomato soup: `+45.04%` over five years, `+0.0204%` daily
 
-## 4. Add development tools
+## 4. Check the code
 
-Record Pytest and Ruff separately from runtime dependencies:
+Add Ruff as a development-only code checker:
 
 ```bash
-uv add --dev pytest ruff
-uv run pytest
+uv add --dev ruff
 uv run ruff check .
 ```
-
-The tests verify five-store coverage, the five-year window, compounding math,
-and output ordering.
 
 ## 5. Reproduce the environment
 

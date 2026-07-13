@@ -26,8 +26,8 @@ The first project command creates `.venv` and `uv.lock` lazily. `uv run` checks
 that both are current, then runs inside the isolated environment. You do not
 need to create or activate that environment yourself.
 
-Before adding dependencies, make `main.py` ask for a name and print a welcome
-message. Run it once to establish the plain-Python baseline.
+Before adding dependencies, make `main.py` ask for a name and welcome the user
+to the grocery inflation tracker. Run it once as the plain-Python baseline.
 
 ## 2. Add Rich from PyPI
 
@@ -43,7 +43,7 @@ Rich now appears in `pyproject.toml`. `uv.lock` contains the exact resolved
 dependency graph for reproducible installs. Commit both files and let `uv`
 manage the lockfile—do not hand-edit it.
 
-Replace `main.py` with a small Rich table:
+Replace `main.py` with a small Rich table of current price observations:
 
 ```python
 from rich.console import Console
@@ -51,19 +51,19 @@ from rich.table import Table
 
 
 def main():
-    expenses = [
-        ("H-E-B", "Groceries", 84.32),
-        ("GitHub", "Software", 4.00),
-        ("Shell", "Transport", 41.18),
+    prices = [
+        ("Roma tomatoes", "H-E-B", "$1.49/lb"),
+        ("Campbell's soup", "Walmart", "$1.34/can"),
+        ("Campbell's soup", "Kroger", "$1.49/can"),
     ]
 
-    table = Table(title="Recent expenses")
-    table.add_column("Merchant")
-    table.add_column("Category")
-    table.add_column("Amount", justify="right")
+    table = Table(title="Grocery price observations")
+    table.add_column("Product")
+    table.add_column("Store")
+    table.add_column("Price", justify="right")
 
-    for merchant, category, amount in expenses:
-        table.add_row(merchant, category, f"${amount:,.2f}")
+    for product, store, price in prices:
+        table.add_row(product, store, price)
 
     Console().print(table)
 
@@ -86,4 +86,4 @@ uv remove rich
 uv add rich
 ```
 
-Next, [build the DuckDB expense analyzer](01-building-duckdb.md).
+Next, [build the DuckDB inflation calculator](01-building-duckdb.md).

@@ -1,7 +1,7 @@
-# Building a local expense analyzer with DuckDB
+# Building a daily grocery inflation calculator with DuckDB
 
-Add a second runtime dependency, import a CSV into a local analytical database,
-summarize it with SQL, and add development tools.
+Add a second runtime dependency, import five years of grocery observations,
+and turn price changes into total, annualized, and compounded daily inflation.
 
 ## 1. Add DuckDB and the fixture
 
@@ -9,62 +9,90 @@ summarize it with SQL, and add development tools.
 uv add duckdb
 ```
 
-DuckDB runs inside Python, so no database server or account is required. Create
-`data/expenses.csv`:
+DuckDB runs inside Python, so no database server or account is required. The
+tracked `data/grocery_prices.csv` contains annual observations from July 13,
+2021 through July 13, 2026 for:
+
+- Roma tomatoes, normalized to one pound
+- Campbell's condensed tomato soup, normalized to one 10.75-ounce can
+- H-E-B, Kroger, Publix, Walmart, and Target
+
+A few rows look like this:
 
 ```csv
-date,merchant,category,amount
-2026-07-01,H-E-B,Groceries,84.32
-2026-07-03,GitHub,Software,4.00
-2026-07-05,Shell,Transport,41.18
-2026-07-08,H-E-B,Groceries,62.47
-2026-07-10,Astral Cafe,Dining,18.75
+observation_date,store,product,unit,price_usd
+2021-07-13,H-E-B,Roma tomatoes,per lb,0.98
+2026-07-13,H-E-B,Roma tomatoes,per lb,1.49
+2021-07-13,Walmart,Campbell's tomato soup,10.75 oz can,0.88
+2026-07-13,Walmart,Campbell's tomato soup,10.75 oz can,1.34
 ```
 
-The CSV is tracked input. The program generates `data/expenses.duckdb`, so add
-`data/*.duckdb` to `.gitignore`.
+These are deterministic tutorial values, not an official inflation index. See
+[`data/README.md`](../data/README.md) for the data-quality boundary and fields a
+real receipt or product-listing tracker should preserve.
 
-## 2. Import and aggregate
+The program generates `data/inflation.duckdb`, so `data/*.duckdb` remains in
+`.gitignore`.
 
-Keep the responsibilities visible in `main.py`:
+## 2. Average comparable store prices
 
-1. Open `data/expenses.duckdb` and replace its `expenses` table from the CSV.
-2. Group by category and order by spend with one aggregation query.
-3. Build the presentation with Rich.
-4. Add the category totals in Python.
+`main.py` imports the CSV, averages each product across all five stores for
+each observation date, and returns the first and latest averages:
 
-The only SQL is one import statement and one aggregation query:
+```sql
+WITH annual_prices AS (
+    SELECT
+        observation_date,
+        product,
+        unit,
+        COUNT(DISTINCT store) AS store_count,
+        AVG(price_usd) AS average_price
+    FROM grocery_prices
+    GROUP BY observation_date, product, unit
+)
+SELECT
+    product,
+    unit,
+    MIN(store_count),
+    MIN(observation_date),
+    MAX(observation_date),
+    ARG_MIN(average_price, observation_date),
+    ARG_MAX(average_price, observation_date)
+FROM annual_prices
+GROUP BY product, unit
+```
+
+Standardizing pounds and can sizes before averaging keeps the comparison
+meaningful.
+
+## 3. Calculate daily inflation
+
+For a starting price, latest price, and elapsed day count:
 
 ```python
-connection.execute(
-    """
-    CREATE OR REPLACE TABLE expenses AS
-    SELECT * FROM read_csv(?, header = true)
-    """,
-    [str(csv_path)],
-)
-rows = connection.execute(
-    """
-    SELECT category, CAST(SUM(amount) AS DECIMAL(12, 2)) AS total
-    FROM expenses
-    GROUP BY category
-    ORDER BY total DESC, category
-    """
-).fetchall()
+price_ratio = latest_price / starting_price
+total_inflation = price_ratio - 1
+daily_inflation = price_ratio ** (1 / days) - 1
+annualized_inflation = price_ratio ** (365.2425 / days) - 1
 ```
 
-Run the analyzer:
+The daily number is a compounded rate: applying it once per day for the full
+1,826-day window reconstructs the total price change.
+
+Run the calculator:
 
 ```bash
 uv run python main.py
 ```
 
-The output should put Groceries first, show an overall total of `$210.72`, and
-name Groceries as the highest-spend category.
+The fixture produces approximately:
 
-## 3. Add development tools
+- Roma tomatoes: `+47.09%` over five years, `+0.0211%` daily
+- Campbell's tomato soup: `+45.04%` over five years, `+0.0204%` daily
 
-Record Pytest and Ruff separately from the application's runtime dependencies:
+## 4. Add development tools
+
+Record Pytest and Ruff separately from runtime dependencies:
 
 ```bash
 uv add --dev pytest ruff
@@ -72,12 +100,13 @@ uv run pytest
 uv run ruff check .
 ```
 
-The two tests verify the category order and overall fixture total.
+The tests verify five-store coverage, the five-year window, compounding math,
+and output ordering.
 
-## 4. Reproduce the environment
+## 5. Reproduce the environment
 
 `.venv` is disposable local state. Remove only that environment—never the
-lockfile—then reconstruct it from the exact locked versions:
+lockfile—then reconstruct it from exact locked versions:
 
 ```bash
 rm -rf .venv

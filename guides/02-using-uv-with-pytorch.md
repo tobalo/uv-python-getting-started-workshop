@@ -1,11 +1,11 @@
 # Using uv with PyTorch across CPU and GPU environments
 
-This optional guide keeps PyTorch isolated from the expense analyzer so the root
+This optional guide keeps PyTorch isolated from the inflation calculator so the root
 quick start does not download a large machine-learning dependency.
 
 ## 1. Create a standalone application
 
-From the expense analyzer's repository root:
+From the inflation calculator's repository root:
 
 ```bash
 uv init --app --python 3.12 --no-workspace --vcs none examples/pytorch

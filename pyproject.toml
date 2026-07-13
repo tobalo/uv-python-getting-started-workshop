@@ -1,7 +1,7 @@
 [project]
 name = "uv-python-tutorial"
 version = "0.1.0"
-description = "Add your description here"
+description = "Five-store grocery inflation calculator built with uv and DuckDB"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

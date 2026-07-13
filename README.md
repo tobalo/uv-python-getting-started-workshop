@@ -27,6 +27,12 @@ uv run python main.py
 The first run creates `data/inflation.duckdb` from the tracked CSV fixture. The
 database file is generated local state and is ignored by Git.
 
+## Data
+
+The CSV contains deterministic tutorial values, not an official inflation
+index. Roma tomatoes are normalized per pound and Campbell's tomato soup per
+10.75-ounce can across H-E-B, Kroger, Publix, Walmart, and Target.
+
 ## What uv manages
 
 - The expected Python version in `.python-version`

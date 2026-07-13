@@ -1,7 +1,7 @@
 # Using uv with PyTorch across CPU and GPU environments
 
-This optional guide keeps PyTorch isolated from the inflation calculator so the root
-quick start does not download a large machine-learning dependency.
+This optional guide keeps PyTorch isolated from the inflation calculator so the
+root quick start does not download a large machine-learning dependency.
 
 ## 1. Create a standalone application
 

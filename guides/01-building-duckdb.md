@@ -27,9 +27,9 @@ observation_date,store,product,unit,price_usd
 2026-07-13,Walmart,Campbell's tomato soup,10.75 oz can,1.34
 ```
 
-These are deterministic tutorial values, not an official inflation index. See
-[`data/README.md`](../data/README.md) for the data-quality boundary and fields a
-real receipt or product-listing tracker should preserve.
+These are deterministic tutorial values, not an official inflation index. A
+real tracker should also record the store location, observation time, promotion
+status, and receipt or product-listing URL.
 
 The program generates `data/inflation.duckdb`, so `data/*.duckdb` remains in
 `.gitignore`.

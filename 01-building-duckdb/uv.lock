@@ -100,7 +100,7 @@ wheels = [
 ]
 
 [[package]]
-name = "uv-python-tutorial"
+name = "uv-workshop-duckdb"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

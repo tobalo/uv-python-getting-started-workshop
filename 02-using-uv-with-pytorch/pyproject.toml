@@ -1,5 +1,5 @@
 [project]
-name = "pytorch"
+name = "uv-workshop-pytorch"
 version = "0.1.0"
 description = "Standalone PyTorch example for the uv tutorial"
 requires-python = ">=3.12"

@@ -8,3 +8,6 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Local DuckDB database generated from the tracked CSV fixture
+data/*.duckdb

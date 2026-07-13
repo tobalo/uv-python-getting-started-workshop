@@ -11,11 +11,13 @@ From the expense analyzer's repository root:
 uv init --app --python 3.12 --no-workspace --vcs none examples/pytorch
 cd examples/pytorch
 uv add torch
+uv add numpy
 uv run python main.py
 ```
 
 `--no-workspace` makes this a standalone project with its own `pyproject.toml`,
-`.python-version`, `.venv`, and `uv.lock`.
+`.python-version`, `.venv`, and `uv.lock`. NumPy keeps tensor interoperability
+available and avoids a missing-NumPy warning in current PyTorch 2.13 builds.
 
 ## 2. Make CPU resolution explicit
 
@@ -39,7 +41,7 @@ explicit = true
 ```
 
 `explicit = true` means only packages deliberately assigned to this index use
-it. Ordinary dependencies continue to resolve from PyPI.
+it. NumPy and other ordinary dependencies continue to resolve from PyPI.
 
 Refresh and run the project:
 
